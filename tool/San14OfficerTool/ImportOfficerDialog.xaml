@@ -1,0 +1,58 @@
+<Window x:Class="San14OfficerTool.ImportOfficerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="他デッキから武将を取り込む" Height="650" Width="900"
+        MinHeight="520" MinWidth="760" WindowStartupLocation="CenterOwner">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="他デッキから武将を取り込む" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+            <TextBlock Text="コピー先では空きスロットの新しいIDが割り当てられ、血縁・配偶者・Relationは未設定になります。"
+                       Style="{StaticResource MutedTextStyle}" Margin="0,5,0,12" />
+        </StackPanel>
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="80" />
+                <ColumnDefinition Width="204" />
+                <ColumnDefinition Width="36" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="読み込み元" VerticalAlignment="Center" />
+            <ComboBox x:Name="SourceDeckCombo" Grid.Column="1" SelectionChanged="SourceDeckCombo_SelectionChanged" />
+            <TextBlock Grid.Column="2" Text="検索" VerticalAlignment="Center" Margin="14,0,0,0" />
+            <TextBox x:Name="SearchBox" Grid.Column="3" TextChanged="SearchBox_TextChanged" />
+            <Button x:Name="ClearSearchButton"
+                    Grid.Column="4"
+                    Style="{StaticResource SearchClearButtonStyle}"
+                    Click="ClearSearch_Click"
+                    IsEnabled="False"
+                    AutomationProperties.Name="Clear search" />
+
+        </Grid>
+        <DataGrid x:Name="OfficerList" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" MouseDoubleClick="OfficerList_MouseDoubleClick">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="名前" Binding="{Binding DisplayName}" Width="140" />
+                <DataGridTextColumn Header="読み" Binding="{Binding Reading}" Width="150" />
+                <DataGridTextColumn Header="性別" Binding="{Binding GenderText}" Width="65" />
+                <DataGridTextColumn Header="生年" Binding="{Binding BirthYear}" Width="65" />
+                <DataGridTextColumn Header="統率" Binding="{Binding Leadership}" Width="60" />
+                <DataGridTextColumn Header="武力" Binding="{Binding War}" Width="60" />
+                <DataGridTextColumn Header="知力" Binding="{Binding Intelligence}" Width="60" />
+                <DataGridTextColumn Header="政治" Binding="{Binding Politics}" Width="60" />
+                <DataGridTextColumn Header="魅力" Binding="{Binding Charm}" Width="60" />
+                <DataGridTextColumn Header="FACE" Binding="{Binding AddFaceSlot}" Width="70" />
+                <DataGridTextColumn Header="元ID" Binding="{Binding Id}" Width="65" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="取り込む" Click="Import_Click" IsDefault="True" Style="{StaticResource AccentButtonStyle}" Width="110" />
+            <Button Content="キャンセル" IsCancel="True" Width="110" />
+        </StackPanel>
+    </Grid>
+</Window>

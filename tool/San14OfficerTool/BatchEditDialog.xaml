@@ -1,0 +1,60 @@
+<Window x:Class="San14OfficerTool.BatchEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Batch Edit Officers" Height="790" Width="860" MinHeight="650" MinWidth="720"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource AppBackgroundBrush}" Foreground="{StaticResource TextBrush}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Batch Edit" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+            <TextBlock Text="Only sections whose Apply box is checked will be changed. Values are initialized from the current officer." Foreground="{StaticResource MutedBrush}" Margin="0,4,0,12"/>
+        </StackPanel>
+        <TabControl Grid.Row="1">
+            <TabItem Header="Traits / Tactics">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12">
+                    <CheckBox x:Name="ApplyTraitsCheck" Content="Apply Traits" FontWeight="SemiBold" Margin="0,2,0,8"/>
+                    <ItemsControl ItemsSource="{Binding TraitSlots}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><StackPanel Width="245" Margin="0,0,8,6"><TextBlock Text="{Binding Label}"/><ComboBox ItemsSource="{Binding DataContext.TraitOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Value, Mode=TwoWay}"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                    <Separator Margin="0,10"/>
+                    <CheckBox x:Name="ApplyTacticsCheck" Content="Apply Tactics" FontWeight="SemiBold" Margin="0,2,0,8"/>
+                    <ItemsControl ItemsSource="{Binding TacticSlots}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><StackPanel Width="245" Margin="0,0,8,6"><TextBlock Text="{Binding Label}"/><ComboBox ItemsSource="{Binding DataContext.TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Value, Mode=TwoWay}"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                </StackPanel></ScrollViewer>
+            </TabItem>
+            <TabItem Header="Relations">
+                <StackPanel Margin="12">
+                    <CheckBox x:Name="ApplyParentsCheck" Content="Apply Father ID / Mother ID" FontWeight="SemiBold" Margin="0,2,0,10"/>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="100"/><ColumnDefinition Width="180"/><ColumnDefinition Width="100"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Father ID" VerticalAlignment="Center"/><TextBox x:Name="FatherIdBox" Grid.Column="1"/>
+                        <TextBlock Text="Mother ID" Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0"/><TextBox x:Name="MotherIdBox" Grid.Column="3"/>
+                    </Grid>
+                    <Separator Margin="0,16"/>
+                    <CheckBox x:Name="ApplyRandomBondsCheck" Content="Apply Random Bonds" FontWeight="SemiBold" Margin="0,2,0,8"/>
+                    <CheckBox x:Name="RandomRelationCheck" Content="Randomize Relation 1" IsChecked="True" Margin="0,3"/>
+                    <CheckBox x:Name="RandomSwornCheck" Content="Randomize Sworn sibling" IsChecked="True" Margin="0,3"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0"><TextBlock Text="Candidate pool (1 to maximum)" Width="220" VerticalAlignment="Center"/><TextBox x:Name="BondPoolBox" Width="100" Text="8"/></StackPanel>
+                    <TextBlock Text="Each checked officer draws separately. Father, mother and the officer itself are excluded from candidates." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Formation / Policy">
+                <StackPanel Margin="12">
+                    <CheckBox x:Name="ApplyFormationCheck" Content="Apply Formation" FontWeight="SemiBold" Margin="0,2,0,8"/>
+                    <StackPanel Orientation="Horizontal"><TextBox x:Name="FormationMaskBox" Width="100"/><Button Content="Select..." Click="SelectFormation_Click" Margin="8,0,0,0"/><TextBlock x:Name="FormationText" Margin="10,4,0,0" TextWrapping="Wrap"/></StackPanel>
+                    <Separator Margin="0,16"/>
+                    <CheckBox x:Name="ApplyDoctrineCheck" Content="Apply Doctrine" FontWeight="SemiBold" Margin="0,2,0,6"/>
+                    <ComboBox x:Name="DoctrineCombo" ItemsSource="{Binding DoctrineOptions}" SelectedValuePath="Id" DisplayMemberPath="Display" Width="320" HorizontalAlignment="Left"/>
+                    <CheckBox x:Name="ApplyPolicyCheck" Content="Apply Policy and level" FontWeight="SemiBold" Margin="0,16,0,6"/>
+                    <StackPanel Orientation="Horizontal"><ComboBox x:Name="PolicyCombo" ItemsSource="{Binding PolicyOptions}" SelectedValuePath="Id" DisplayMemberPath="Display" Width="320"/><TextBlock Text="Level" Margin="14,4,6,0"/><TextBox x:Name="PolicyLevelBox" Width="70"/></StackPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Biography">
+                <StackPanel Margin="12">
+                    <CheckBox x:Name="ApplyBiographyCheck" Content="Apply the same Biography to all checked officers" FontWeight="SemiBold" Margin="0,2,0,8"/>
+                    <TextBox x:Name="BiographyBox" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="440"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock Text="Changes remain unsaved until Save Current Deck is used." Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"><Button Content="Cancel" IsCancel="True" MinWidth="90"/><Button Content="Apply" Click="Apply_Click" Style="{StaticResource AccentButtonStyle}" MinWidth="110"/></StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

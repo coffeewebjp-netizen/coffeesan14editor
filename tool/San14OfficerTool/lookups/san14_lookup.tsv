@@ -1,0 +1,34 @@
+# kind<TAB>id<TAB>name
+# ここに追記すると、再ビルドなしでTrait/Tactic/Policy等の表示名を増やせます。
+trait	14	奸雄
+trait	67	飛将
+trait	151	伏龍
+trait	261	無双
+trait	264	共鳴
+tactic	19	治療
+tactic	26	矢嵐
+tactic	54	聡明剛毅
+tactic	88	沈毅大略
+tactic	94	魏武の強
+tactic	147	乱射乱撃
+tactic	152	功狗逆撃
+tactic	167	天衣無縫
+policy	46	三軍強化
+policy	48	上兵伐謀
+policy	49	経世済民
+policy	50	先従隗始
+formation	2	魚鱗
+formation	4	鋒矢
+formation	8	雁行
+formation	16	方円
+formation	32	鶴翼
+formation	64	長蛇
+formation	128	錐行
+formation	256	井闌
+formation	512	衝車
+formation	1024	投石
+formation	2048	走舸
+formation	4096	蒙衝
+formation	8192	楼船
+formation	16384	輸送
+formation	32768	輸船

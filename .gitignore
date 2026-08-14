@@ -1,0 +1,31 @@
+# .NET build output
+**/bin/
+**/obj/
+*.user
+*.suo
+*.pdb
+
+# Python
+__pycache__/
+*.py[cod]
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# Local analysis and generated distributions
+analysis_tmp_san14/
+dist/
+.trash/
+
+# Game data and local exports
+*.s14
+*.s14.*
+san14_custom_officers.csv
+*.dec
+san14_editor_en_strings.tsv
+san14_editor_jp_strings.tsv
+/tmpfaceinspect/

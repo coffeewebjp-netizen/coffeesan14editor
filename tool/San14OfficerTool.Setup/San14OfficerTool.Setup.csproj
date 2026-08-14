@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>San14OfficerToolSetup</AssemblyName>
+    <Version>1.5.22</Version>
+    <ApplicationIcon>..\San14OfficerTool\Assets\app-icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\dist\San14OfficerToolInstaller\San14OfficerTool-payload.zip" LogicalName="San14OfficerTool.payload.zip" />
+  </ItemGroup>
+</Project>
+
+
+
+
+
+
+
+
+

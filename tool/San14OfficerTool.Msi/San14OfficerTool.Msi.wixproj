@@ -1,0 +1,13 @@
+<Project Sdk="WixToolset.Sdk/6.0.0">
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <OutputName>San14OfficerTool</OutputName>
+    <DefineConstants>PayloadDir=$(MSBuildProjectDirectory)\..\..\dist\San14OfficerToolInstaller\payload</DefineConstants>
+    <SuppressValidation>false</SuppressValidation>
+    <SuppressIces>ICE91</SuppressIces>
+    <Cultures>ja-JP</Cultures>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="6.0.0" />
+  </ItemGroup>
+</Project>

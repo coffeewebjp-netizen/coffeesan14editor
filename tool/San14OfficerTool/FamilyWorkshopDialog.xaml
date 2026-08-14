@@ -1,0 +1,327 @@
+﻿<Window x:Class="San14OfficerTool.FamilyWorkshopDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Family Manager" Height="760" Width="1080"
+        MinHeight="680" MinWidth="920" WindowStartupLocation="CenterOwner">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="Family / Deck Lab" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+            <TextBlock Text="Edit relationships and batch-create a family inside the current deck. Save Current Deck when finished."
+                       Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <TabControl Grid.Row="1" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}">
+            <TabItem Header="Relationships">
+                <Grid Margin="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="410" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Officer" Style="{StaticResource SectionHeaderTextStyle}" />
+                        <ComboBox x:Name="RelationOfficerCombo" DisplayMemberPath="Display" SelectionChanged="RelationOfficerCombo_SelectionChanged" />
+
+                        <TextBlock Text="Relationship links" Style="{StaticResource SectionHeaderTextStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="105" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Father" VerticalAlignment="Center" />
+                            <ComboBox x:Name="FatherCombo" Grid.Row="0" Grid.Column="1" DisplayMemberPath="Display" SelectedValuePath="Id" Margin="0,2" />
+                            <TextBlock Grid.Row="1" Text="Mother" VerticalAlignment="Center" />
+                            <ComboBox x:Name="MotherCombo" Grid.Row="1" Grid.Column="1" DisplayMemberPath="Display" SelectedValuePath="Id" Margin="0,2" />
+                            <TextBlock Grid.Row="2" Text="Spouse" VerticalAlignment="Center" />
+                            <ComboBox x:Name="SpouseCombo" Grid.Row="2" Grid.Column="1" DisplayMemberPath="Display" SelectedValuePath="Id" Margin="0,2" />
+                            <TextBlock Grid.Row="3" Text="Sworn sibling" VerticalAlignment="Center" />
+                            <ComboBox x:Name="SwornCombo" Grid.Row="3" Grid.Column="1" DisplayMemberPath="Display" SelectedValuePath="Id" Margin="0,2" />
+                            <TextBlock Grid.Row="4" Text="Relation 1" VerticalAlignment="Center" />
+                            <ComboBox x:Name="Relation1Combo" Grid.Row="4" Grid.Column="1" DisplayMemberPath="Display" SelectedValuePath="Id" Margin="0,2" />
+                        </Grid>
+                        <Button Content="Apply relationships" Click="ApplyRelationships_Click" Style="{StaticResource AccentButtonStyle}"
+                                HorizontalAlignment="Left" Margin="105,12,0,0" />
+                        <TextBlock Text="Spouse is updated on both officers. Parent/child and sibling lists are derived from Father/Mother IDs."
+                                   Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <Border Grid.Column="2" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                        <DockPanel>
+                            <TextBlock Text="Family view" Style="{StaticResource SectionHeaderTextStyle}" DockPanel.Dock="Top" Margin="0,0,0,8" />
+                            <TextBox x:Name="FamilyViewBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="14" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Create Family">
+                <Grid Margin="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="440" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Generation source" Style="{StaticResource SectionHeaderTextStyle}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="Parent" VerticalAlignment="Center" />
+                                <ComboBox x:Name="ParentCombo" Grid.Row="0" Grid.Column="1" DisplayMemberPath="Display" SelectionChanged="GenerationSourceCombo_SelectionChanged" Margin="0,2" />
+                                <TextBlock Grid.Row="1" Text="Template" VerticalAlignment="Center" />
+                                <ComboBox x:Name="TemplateCombo" Grid.Row="1" Grid.Column="1" DisplayMemberPath="Display" SelectionChanged="GenerationSourceCombo_SelectionChanged" Margin="0,2" />
+                                <TextBlock Grid.Row="2" Text="Children sex" VerticalAlignment="Center" />
+                                <ComboBox x:Name="ChildGenderCombo" Grid.Row="2" Grid.Column="1" Margin="0,2">
+                                    <ComboBoxItem Content="Daughters" Tag="1" IsSelected="True" />
+                                    <ComboBoxItem Content="Sons" Tag="0" />
+                                </ComboBox>
+                                <TextBlock Grid.Row="3" Text="Family source" VerticalAlignment="Center" />
+                                <ComboBox x:Name="FamilyNameSourceCombo" Grid.Row="3" Grid.Column="1" SelectionChanged="FamilyNameSourceCombo_SelectionChanged" Margin="0,2">
+                                    <ComboBoxItem Content="Use parent family" Tag="parent" IsSelected="True" />
+                                    <ComboBoxItem Content="Use template family" Tag="template" />
+                                    <ComboBoxItem Content="Enter manually" Tag="manual" />
+                                </ComboBox>
+                                <TextBlock Grid.Row="4" Text="Family name" VerticalAlignment="Center" />
+                                <TextBox x:Name="GeneratedFamilyNameBox" Grid.Row="4" Grid.Column="1" Margin="0,2" ToolTip="Family name applied to every generated officer. You can edit this value." />
+                                <TextBlock Grid.Row="5" Text="Family yomi" VerticalAlignment="Center" />
+                                <TextBox x:Name="GeneratedFamilyYomiBox" Grid.Row="5" Grid.Column="1" Margin="0,2" ToolTip="Katakana reading for the family name. It is combined with each generated given-name reading." />
+                                <TextBlock Grid.Row="6" Text="Policy" VerticalAlignment="Center" />
+                                <ComboBox x:Name="PolicyCombo" Grid.Row="6" Grid.Column="1"
+                                          ItemsSource="{Binding FamilyPolicyChoices, RelativeSource={RelativeSource AncestorType=Window}}"
+                                          SelectedValuePath="Id" SelectedValue="46" Margin="0,2">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Display}" ToolTip="{Binding Description}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSpecial}" Value="True">
+                                                                <Setter Property="Foreground" Value="#FF6666" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </Grid>
+
+                            <TextBlock Text="Batch settings" Style="{StaticResource SectionHeaderTextStyle}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="90" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="Count" VerticalAlignment="Center" />
+                                <TextBox x:Name="ChildCountBox" Grid.Row="0" Grid.Column="1" Text="10" Margin="0,2,8,2" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="First birth year" VerticalAlignment="Center" />
+                                <TextBox x:Name="FirstBirthBox" Grid.Row="0" Grid.Column="3" Text="100" Margin="0,2" />
+                                <TextBlock Grid.Row="1" Text="Year interval" VerticalAlignment="Center" />
+                                <TextBox x:Name="BirthIntervalBox" Grid.Row="1" Grid.Column="1" Text="1" Margin="0,2,8,2" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="Stat variance ±" VerticalAlignment="Center" />
+                                <TextBox x:Name="StatVarianceBox" Grid.Row="1" Grid.Column="3" Text="0" Margin="0,2" />
+                                <TextBlock Grid.Row="2" Text="Trait mutation %" VerticalAlignment="Center" />
+                                <TextBox x:Name="TraitMutationBox" Grid.Row="2" Grid.Column="1" Text="0" Margin="0,2,8,2" />
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="First FACE slot" VerticalAlignment="Center" />
+                                <TextBox x:Name="FirstFaceBox" Grid.Row="2" Grid.Column="3" Text="0" Margin="0,2" TextChanged="FirstFaceBox_TextChanged" />
+                            </Grid>
+
+                            <Border Height="126" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1" CornerRadius="6" Padding="6" Margin="0,8,0,2">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Image x:Name="FirstFacePreviewImage" Stretch="Uniform" Margin="2" />
+                                    <TextBlock x:Name="FirstFacePreviewText" Grid.Column="1" Margin="10,4"
+                                               TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Text="Enter the first FACE slot to preview its image." />
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="Fixed / random traits" Style="{StaticResource SectionHeaderTextStyle}" />
+                            <CheckBox x:Name="RandomTraitsCheck" Content="Apply the fixed/random trait setup below" IsChecked="False" Margin="0,3"
+                                      ToolTip="Fixed traits are always assigned. Remaining slots up to five are filled from the random pool." />
+                            <Grid Margin="6,2,6,1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="74" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Fixed" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1" Text="Random" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="2" Text="Trait" FontWeight="SemiBold" />
+                            </Grid>
+                            <Border Height="175" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6" Margin="0,2,0,6">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding FamilyTraitChoices, RelativeSource={RelativeSource AncestorType=Window}}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ToolTip="{Binding Description}" Margin="0,1">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="56" />
+                                                        <ColumnDefinition Width="74" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <CheckBox IsChecked="{Binding IsFixed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <CheckBox Grid.Column="1" IsChecked="{Binding IsRandom, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                                                        <TextBlock Grid.Column="2" Text="{Binding Display}" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsStrong}" Value="True">
+                                                                        <Setter Property="Foreground" Value="#FF6666" />
+                                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Border>
+
+                            <TextBlock Text="AI / Relations" Style="{StaticResource SectionHeaderTextStyle}" />
+                            <CheckBox x:Name="AiNamesCheck" Content="Generate each given name with AIAGENT (fallbacks locally)" IsChecked="True" Margin="0,3" />
+                            <CheckBox x:Name="RandomVoiceCheck" Content="Randomize voice within the selected sex" IsChecked="True" Margin="0,3" />
+                            <CheckBox x:Name="RandomPolicyLevelCheck" Content="Randomize policy level from 1 to 5 (otherwise inherit template)" IsChecked="True" Margin="0,3" />
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220" />
+                                    <ColumnDefinition Width="70" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="親愛候補プール（Relation 1は1枠）" VerticalAlignment="Center" />
+                                <TextBox x:Name="RelationPoolCountBox" Grid.Column="1" Text="3" Margin="4,0,0,0"
+                                         ToolTip="各武将のRelation 1を選ぶ候補数。保存される親愛/関係IDは1名分です。" />
+                            </Grid>
+                            <CheckBox x:Name="RandomRelationCheck" Content="Randomize Relation 1 from the candidate pool" IsChecked="True" Margin="0,3" />
+                            <CheckBox x:Name="RandomSwornSiblingCheck" Content="Randomly pair generated officers as sworn siblings" IsChecked="False" Margin="0,3" />
+                            <CheckBox x:Name="BiographyCheck" Content="Generate biographies after all relationships are fixed" Margin="0,3" />
+                            <Button x:Name="GenerateFamilyButton" Content="Generate family into current deck" Click="GenerateFamily_Click"
+                                    Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left" Margin="0,14,0,0" />
+                            <TextBlock x:Name="GenerateStatusText" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="170" />
+                        </Grid.RowDefinitions>
+                        <DataGrid x:Name="GeneratedGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="GeneratedGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Yomi" Binding="{Binding Yomi}" Width="140" />
+                                <DataGridTextColumn Header="Voice" Binding="{Binding Voice}" Width="85" />
+                                <DataGridTextColumn Header="Born" Binding="{Binding BirthYear}" Width="65" />
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="65" />
+                                <DataGridTextColumn Header="Face" Binding="{Binding FaceSlot}" Width="65" />
+                                <DataGridTextColumn Header="Policy Lv" Binding="{Binding PolicyLevel}" Width="70" />
+                                <DataGridTextColumn Header="Relation" Binding="{Binding RelationId1}" Width="70" />
+                                <DataGridTextColumn Header="Sworn" Binding="{Binding SwornSiblingId}" Width="70" />
+                                <DataGridTextColumn Header="Source" Binding="{Binding NameSource}" Width="150" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Border Grid.Row="1" Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="0,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Image x:Name="GeneratedFaceImage" Stretch="Uniform" Margin="8" />
+                                <TextBlock x:Name="GeneratedFaceText" Grid.Column="1" Margin="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Deck Transfer" Visibility="Collapsed">
+                <Grid Margin="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Source officer" VerticalAlignment="Center" />
+                    <ComboBox x:Name="TransferOfficerCombo" Grid.Row="0" Grid.Column="1" DisplayMemberPath="Display" Margin="0,3" />
+                    <TextBlock Grid.Row="1" Text="Target deck" VerticalAlignment="Center" />
+                    <ComboBox x:Name="TargetBankCombo" Grid.Row="1" Grid.Column="1" Margin="0,3" />
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,12,0,4">
+                        <Button Content="Copy to deck" Click="CopyToDeck_Click" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="Move to deck" Click="MoveToDeck_Click" Style="{StaticResource DangerButtonStyle}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="The target bank is backed up and saved immediately. Move also removes the officer from the current editor; save the current bank afterward."
+                               Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                    <TextBox x:Name="TransferStatusBox" Grid.Row="4" Grid.ColumnSpan="2" IsReadOnly="True" AcceptsReturn="True"
+                             TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <DockPanel Grid.Row="2" Margin="0,10,0,0">
+            <TextBlock x:Name="WorkshopStatusText" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+            <Button Content="Close" IsCancel="True" Width="100" HorizontalAlignment="Right" DockPanel.Dock="Right" />
+        </DockPanel>
+    </Grid>
+</Window>
+
+
+
+
+
+

@@ -1,0 +1,66 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package
+      Name="San14 Officer Tool"
+      Manufacturer="AI_AGENT"
+      Version="1.5.22"
+      UpgradeCode="{9B6BB769-4200-4A5B-8F99-5A2365F71A7B}"
+      Scope="perUser">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of San14 Officer Tool is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UIRef Id="WixUI_ErrorProgressText" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="San14 Officer Tool installation completed." />
+    <WixVariable Id="WixUILicenseRtf" Value="$(sys.SOURCEFILEDIR)License.rtf" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="LocalProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="San14OfficerTool" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="San14 Officer Tool" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="ApplicationShortcuts" Guid="{7FE7CFDA-A44E-45C0-9E56-740CD8DF99D7}">
+        <RegistryValue Root="HKCU" Key="Software\AI_AGENT\San14OfficerTool" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+        <Shortcut Id="StartMenuShortcut"
+                  Directory="ApplicationProgramsFolder"
+                  Name="San14 Officer Tool"
+                  Target="[INSTALLFOLDER]San14OfficerTool.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        <Shortcut Id="DesktopShortcut"
+                  Directory="DesktopFolder"
+                  Name="San14 Officer Tool"
+                  Target="[INSTALLFOLDER]San14OfficerTool.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RemoveFolder Id="RemoveLocalProgramsFolder" Directory="LocalProgramsFolder" On="uninstall" />
+      </Component>
+    </DirectoryRef>
+
+    <Icon Id="AppIcon" SourceFile="$(var.PayloadDir)\San14OfficerTool.exe" />
+
+    <Feature Id="MainFeature" Title="San14 Officer Tool" Level="1">
+      <ComponentRef Id="ApplicationShortcuts" />
+      <ComponentGroupRef Id="PayloadComponents" />
+    </Feature>
+  </Package>
+</Wix>
+
+
+
+
+
+
+
+

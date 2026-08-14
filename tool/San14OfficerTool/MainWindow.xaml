@@ -1,0 +1,524 @@
+<Window x:Class="San14OfficerTool.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="San14 Officer Tool" Height="820" Width="1380"
+        MinHeight="520" MinWidth="900"
+        Loaded="Window_Loaded" Background="{StaticResource AppBackgroundBrush}" Foreground="{StaticResource TextBrush}">
+    <Window.Resources>
+        <DataTemplate x:Key="TraitOptionTemplate">
+            <TextBlock Text="{Binding Display}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsStrongTrait}" Value="True">
+                                <Setter Property="Foreground" Value="#FF6666" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#11151D" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="San14 Officer Tool" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                    <TextBlock Text="Deck-based officer library / relationship editor / family generation / face preview" Style="{StaticResource MutedTextStyle}" Margin="0,3,0,10" />
+                    <WrapPanel>
+                        <Button Content="View Game Data" Click="LoadDefault_Click" />
+                        <Button Content="Open Data" Click="OpenData_Click" />
+                        <Button Content="Open Faces" Click="OpenFaces_Click" />
+                        <Button x:Name="TopAddCloneButton" Content="Add Clone" Click="AddClone_Click" />
+                        <Button x:Name="TopDeleteButton" Content="Delete" Click="Delete_Click" Style="{StaticResource DangerButtonStyle}" />
+                        <Button Content="Create CSV" Click="CreateCsv_Click" />
+                        <Button x:Name="TopImportCsvButton" Content="Import CSV" Click="ImportCsv_Click" />
+                        <Button x:Name="TopPatchCsvButton" Content="Patch CSV" Click="PatchCsv_Click" />
+                        <Button Content="Export CSV" Click="ExportCsv_Click" />
+                    </WrapPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" MinWidth="340" Margin="18,0,0,0" VerticalAlignment="Bottom">
+                    <TextBlock Text="Backups" Style="{StaticResource MutedTextStyle}" Margin="0,0,0,5" />
+                    <DockPanel LastChildFill="True">
+                        <Button Content="Restore" Click="Restore_Click" Style="{StaticResource DangerButtonStyle}" DockPanel.Dock="Right" Margin="6,0,0,0" />
+                        <Button Content="Refresh" Click="RefreshBackups_Click" DockPanel.Dock="Right" Margin="6,0,0,0" />
+                        <ComboBox x:Name="BackupCombo" MinWidth="300" />
+                    </DockPanel>
+                    <StackPanel x:Name="LegacyBankPanel" Visibility="Collapsed">
+
+                    <TextBlock Text="Banks" Style="{StaticResource MutedTextStyle}" Margin="0,12,0,5" />
+                    <TextBox x:Name="BankNameTextBox" MinWidth="300" Margin="0,0,0,6" />
+                    <DockPanel LastChildFill="True">
+                        <Button Content="Apply" Click="ApplyBank_Click" Style="{StaticResource AccentButtonStyle}" DockPanel.Dock="Right" Margin="6,0,0,0" />
+                        <Button Content="Load" Click="LoadBank_Click" DockPanel.Dock="Right" Margin="6,0,0,0" />
+                        <Button Content="Save" Click="SaveBank_Click" DockPanel.Dock="Right" Margin="6,0,0,0" />
+                        <Button Content="Refresh" Click="RefreshBanks_Click" DockPanel.Dock="Right" Margin="6,0,0,0" />
+                        <ComboBox x:Name="BankCombo" MinWidth="300" />
+                    </DockPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Background="#11151D" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,9">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="DECK" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button x:Name="GameDataButton" Content="GAME DATA" Click="GameData_Click" Margin="0,0,8,6" />
+                    <TextBlock x:Name="CurrentDeckText" Text="LIVE / READ ONLY" VerticalAlignment="Center" Margin="0,0,12,6" Foreground="{StaticResource MutedBrush}" />
+                </StackPanel>
+                <ListBox x:Name="DeckTabList" Grid.Column="1" MinWidth="180" SelectionChanged="DeckTabList_SelectionChanged" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" Padding="10,3" /></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="+ Deck" Click="CreateDeck_Click" Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Name="ApplyToGameButton" Content="Apply to Game" Click="ApplyCurrentDeckToGame_Click" Style="{StaticResource DangerButtonStyle}" />
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" Grid.ColumnSpan="3"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled"
+                              CanContentScroll="False"
+                              Margin="0,4,0,0">
+                    <StackPanel x:Name="DeckEditActionsPanel" Orientation="Horizontal">
+                        <Button Content="Save Current Deck" Click="SaveCurrentDeck_Click" />
+                        <Button Content="Sync GAME DATA" Click="SyncGameDataToDeck_Click" Style="{StaticResource AccentButtonStyle}" ToolTip="Show GAME DATA differences and merge them into the current deck" />
+                        <Button Content="New Officer" Click="NewOfficer_Click" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="Import From Deck" Click="ImportOfficerFromDeck_Click" />
+                        <Button Content="Create Family" Click="OpenFamilyWorkshop_Click" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="Move Up" Click="MoveOfficerUp_Click" />
+                        <Button Content="Move Down" Click="MoveOfficerDown_Click" />
+                        <TextBox x:Name="TargetOfficerIdBox" Width="82" Text="3001" ToolTip="Target ID from 3001 to 3150" Margin="0,0,6,6" />
+                        <Button Content="Move to ID" Click="MoveOfficerToId_Click" />
+                        <Button Content="Swap ID" Click="SwapOfficerId_Click" />
+                        <Button Content="Normalize Yomi" Click="NormalizeYomi_Click" />
+                        <Button Content="SET Visible" Click="SelectAllBatch_Click" ToolTip="Check every currently visible used officer" />
+                        <Button Content="Clear Visible SET" Click="ClearBatchSelection_Click" ToolTip="Uncheck currently visible officers only" />
+                        <Button Content="Batch Edit" Click="BatchEdit_Click" Style="{StaticResource AccentButtonStyle}" ToolTip="Apply selected settings to every checked officer" />
+                        <Button Content="Check Face IDs" Click="CheckDuplicateFaceIds_Click" ToolTip="Find used officers that share the same FaceId" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.2*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="1" SnapsToDevicePixels="True">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="#151B26" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="8">
+                        <StackPanel>
+                            <WrapPanel>
+                                <TextBlock Text="Filter" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                                <ComboBox x:Name="FilterColumnCombo" Width="125" ItemsSource="{Binding FilterColumns, RelativeSource={RelativeSource AncestorType=Window}}" SelectedIndex="0" SelectionChanged="FilterColumnCombo_SelectionChanged" Margin="0,0,6,6"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,6,6">
+                                    <TextBlock x:Name="FilterFromLabel" Text="From" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBox x:Name="FilterValueBox" Width="170" ToolTip="Text: partial match. Numbers: 90, >=90, 3001-3050" KeyDown="FilterValueBox_KeyDown"/>
+                                    <TextBlock x:Name="FilterToLabel" Text="To" Visibility="Collapsed" VerticalAlignment="Center" Margin="6,0,4,0"/>
+                                    <TextBox x:Name="FilterValueToBox" Width="85" Visibility="Collapsed" ToolTip="Latest birth year" KeyDown="FilterValueBox_KeyDown"/>
+                                </StackPanel>
+                                <Button Content="Add Filter" Click="AddFilter_Click" Padding="9,3"/>
+                                <Button Content="Clear Filters" Click="ClearFilters_Click" Padding="9,3"/>
+                                <Button Content="SET Visible" Click="SelectAllBatch_Click" Style="{StaticResource AccentButtonStyle}" Padding="9,3"/>
+                                <Button Content="Clear Visible SET" Click="ClearBatchSelection_Click" Padding="9,3"/>
+                                <TextBlock x:Name="VisibleCountText" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Margin="8,0,0,6"/>
+                            </WrapPanel>
+                            <ItemsControl ItemsSource="{Binding ActiveFilters, RelativeSource={RelativeSource AncestorType=Window}}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate><DataTemplate><Border Background="#263044" BorderBrush="#48546A" BorderThickness="1" CornerRadius="4" Padding="6,2" Margin="0,0,6,3"><TextBlock Text="{Binding Display}"/></Border></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                <DataGrid x:Name="OfficerGrid"
+                      Grid.Row="1"
+                      Grid.Column="0"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      SelectionMode="Single"
+                      SelectionChanged="OfficerGrid_SelectionChanged"
+                      CellEditEnding="OfficerGrid_CellEditEnding"
+                      RowHeaderWidth="0"
+                      GridLinesVisibility="Horizontal"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                <DataGrid.RowStyle>
+                    <Style TargetType="{x:Type DataGridRow}" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                        <Setter Property="ToolTip" Value="Face preview" />
+                        <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
+                        <Setter Property="ToolTipService.ShowDuration" Value="30000" />
+                        <EventSetter Event="ToolTipOpening" Handler="OfficerRow_ToolTipOpening" />
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="#" Binding="{Binding RecordIndex, Mode=OneWay}" Width="42" IsReadOnly="True" />
+                    <DataGridCheckBoxColumn Header="Set" Binding="{Binding IsBatchSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="42" />
+                    <DataGridCheckBoxColumn Header="Used" Binding="{Binding IsUsed, Mode=OneWay}" Width="54" IsReadOnly="True" />
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="58" />
+                    <DataGridTextColumn Header="Name" Binding="{Binding DisplayName, Mode=OneWay}" Width="90" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Family" Binding="{Binding FamilyName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="64" />
+                    <DataGridTextColumn Header="Given" Binding="{Binding GivenName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="64" />
+                    <DataGridTextColumn Header="Yomi" Binding="{Binding Reading, Mode=OneWay}" Width="118" IsReadOnly="True" />
+                    <DataGridTextColumn Header="FaceId" Binding="{Binding FaceId}" Width="70" />
+                    <DataGridTextColumn Header="FaceSlot" Binding="{Binding AddFaceSlot}" Width="72" />
+                    <DataGridTextColumn Header="FaceNo" Binding="{Binding OfficialFaceNo, Mode=OneWay}" Width="62" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Sex" Binding="{Binding GenderText, Mode=OneWay}" Width="42" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Birth" Binding="{Binding BirthYear}" Width="52" />
+                    <DataGridTextColumn Header="Death" Binding="{Binding DeathYear}" Width="56" />
+                    <DataGridTextColumn Header="Lead" Binding="{Binding Leadership}" Width="48" />
+                    <DataGridTextColumn Header="War" Binding="{Binding War}" Width="42" />
+                    <DataGridTextColumn Header="Int" Binding="{Binding Intelligence}" Width="42" />
+                    <DataGridTextColumn Header="Pol" Binding="{Binding Politics}" Width="42" />
+                    <DataGridTextColumn Header="Cha" Binding="{Binding Charm}" Width="42" />
+                    <DataGridTextColumn Header="Traits" Binding="{Binding TraitsText, Mode=OneWay}" Width="170" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Tactics" Binding="{Binding TacticsText, Mode=OneWay}" Width="260" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Form" Binding="{Binding FormationText, Mode=OneWay}" Width="62" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Doctrine" Binding="{Binding DoctrineText, Mode=OneWay}" Width="64" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Policy" Binding="{Binding PolicyText, Mode=OneWay}" Width="96" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Lv" Binding="{Binding PolicyLevel}" Width="38" />
+                    <DataGridTextColumn Header="Voice" Binding="{Binding VoiceToneText, Mode=OneWay}" Width="72" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Relations" Binding="{Binding RelationsText, Mode=OneWay}" Width="120" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Bio" Binding="{Binding Biography}" Width="240" />
+                </DataGrid.Columns>
+                </DataGrid>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="12" HorizontalAlignment="Stretch" />
+
+            <Border Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Auto"
+                              CanContentScroll="False">
+                <StackPanel x:Name="DetailPanel" MinWidth="440">
+                    <TextBlock Text="Paths" Style="{StaticResource SectionHeaderTextStyle}" />
+                    <TextBlock x:Name="EditPathText" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                    <TextBlock x:Name="FacePathText" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8" />
+
+                    <TextBlock Text="AI Agent" Style="{StaticResource SectionHeaderTextStyle}" />
+                    <TextBlock x:Name="AiTargetText" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6" />
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="58" />
+                            <ColumnDefinition Width="84" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Command" Margin="0,2" />
+                        <TextBox x:Name="AiCommandTextBox" Grid.Row="0" Grid.Column="1" Text="codex-spark" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Timeout" Margin="0,2" />
+                        <TextBox x:Name="AiTimeoutTextBox" Grid.Row="0" Grid.Column="3" Text="180" Margin="0,2" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Model" Margin="0,2" />
+                        <TextBox x:Name="AiModelTextBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="gpt-5.3-codex-spark" Margin="0,2" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Args" Margin="0,2" />
+                        <TextBox x:Name="AiArgumentsTextBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Height="60" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11" Margin="0,2" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="72,0,0,6">
+                        <Button Content="Save AI Settings" Click="SaveAiSettings_Click" Padding="10,4" Margin="0,0,6,0" />
+                        <Button Content="Reset CodexSpark" Click="ResetAiSettings_Click" Padding="10,4" />
+                    </StackPanel>
+                    <TextBlock Text="Placeholders: {promptFile}, {outputFile}, {imageFile}, {imageDir}, {workingDir}, {model}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="72,0,0,12" />
+
+                    <Border BorderBrush="{StaticResource BorderBrush}" Background="{StaticResource InputBrush}" BorderThickness="1" CornerRadius="8" Height="260" Margin="0,0,0,8">
+                        <Image x:Name="FaceImage" Stretch="Uniform" />
+                    </Border>
+                    <TextBlock x:Name="FaceNameText" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,6" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Content="Select Face" Click="FaceSelect_Click" Padding="10,4" Margin="0,0,6,0" />
+                        <Button Content="Face -1" Click="FacePrev_Click" Padding="10,4" Margin="0,0,6,0" />
+                        <Button Content="Face +1" Click="FaceNext_Click" Padding="10,4" />
+                    </StackPanel>
+
+                    <TextBlock Text="Identity" Style="{StaticResource SectionHeaderTextStyle}" Margin="0,8,0,8" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="ID" Margin="0,2" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Id, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Flag" Margin="0,2" />
+                        <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding Flag, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Family" Margin="0,2" />
+                        <TextBox Grid.Row="1" Grid.Column="1" MaxLength="2" Text="{Binding FamilyName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Given" Margin="0,2" />
+                        <TextBox Grid.Row="1" Grid.Column="3" MaxLength="2" Text="{Binding GivenName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Extra" Margin="0,2" />
+                        <TextBox Grid.Row="2" Grid.Column="1" MaxLength="2" Text="{Binding ExtraName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="FaceSlot" Margin="0,2" />
+                        <TextBox Grid.Row="2" Grid.Column="3" Text="{Binding AddFaceSlot, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" Margin="0,2" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Name Yomi 1" Margin="0,2" />
+                        <TextBox Grid.Row="3" Grid.Column="1" MaxLength="6" Text="{Binding Reading1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="Name Yomi 2" Margin="0,2" />
+                        <TextBox Grid.Row="3" Grid.Column="3" MaxLength="6" Text="{Binding Reading2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Extra Yomi" Margin="0,2" />
+                        <TextBox Grid.Row="4" Grid.Column="1" MaxLength="6" Text="{Binding Reading3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="4" Grid.Column="2" Text="FaceId" Margin="0,2" />
+                        <TextBox Grid.Row="4" Grid.Column="3" Text="{Binding FaceId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Gender" Margin="0,2" />
+                        <ComboBox Grid.Row="5" Grid.Column="1"
+                                  ItemsSource="{Binding GenderOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  SelectedValuePath="Id" DisplayMemberPath="Display"
+                                  SelectedValue="{Binding GenderCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="5" Grid.Column="2" Text="Voice" Margin="0,2" />
+                        <ComboBox Grid.Row="5" Grid.Column="3"
+                                  ItemsSource="{Binding VoiceToneOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  SelectedValuePath="Id" DisplayMemberPath="Display"
+                                  SelectedValue="{Binding VoiceTone, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  Margin="0,2" />
+
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Birth" Margin="0,2" />
+                        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding BirthYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="6" Grid.Column="2" Text="Death" Margin="0,2" />
+                        <StackPanel Grid.Row="6" Grid.Column="3" Orientation="Horizontal" Margin="0,2">
+                            <TextBox Width="58" Text="{Binding DeathYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding LifeSpan, StringFormat=Life {0}}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Stats" Margin="0,2" />
+                        <StackPanel Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,2">
+                            <TextBox Width="58" HorizontalContentAlignment="Center" ToolTip="Leadership 0-100" Text="{Binding Leadership, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0" />
+                            <TextBox Width="58" HorizontalContentAlignment="Center" ToolTip="War 0-100" Text="{Binding War, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0" />
+                            <TextBox Width="58" HorizontalContentAlignment="Center" ToolTip="Intelligence 0-100" Text="{Binding Intelligence, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0" />
+                            <TextBox Width="58" HorizontalContentAlignment="Center" ToolTip="Politics 0-100" Text="{Binding Politics, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,5,0" />
+                            <TextBox Width="58" HorizontalContentAlignment="Center" ToolTip="Charm 0-100" Text="{Binding Charm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Relations" Margin="0,2" />
+                        <TextBlock Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding RelationsText, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="92,6,0,0">
+                        <Button Content="Random Family" Click="RandomFamily_Click" Padding="10,5" Margin="0,0,6,0" />
+                        <Button Content="Random Given" Click="RandomGiven_Click" Padding="10,5" Margin="0,0,6,0" />
+                        <Button Content="AI Given" Click="AiGiven_Click" Style="{StaticResource AccentButtonStyle}" Padding="10,5" Margin="0,0,6,0" />
+                        <Button Content="AI Name" Click="AiName_Click" Style="{StaticResource AccentButtonStyle}" Padding="10,5" Margin="0,0,6,0" />
+                        <Button Content="Random Name" Click="RandomName_Click" Padding="10,5" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="92,6,0,4">
+                        <Button Content="Build Name Prompt" Click="BuildNamePrompt_Click" Padding="10,4" Margin="0,0,6,0" />
+                        <Button Content="Copy Name Prompt" Click="CopyNamePrompt_Click" Padding="10,4" />
+                    </StackPanel>
+                    <TextBox x:Name="NamePromptBox" Height="92" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"
+                             Margin="92,0,0,0" />
+
+                    <TextBlock Text="Relations" Style="{StaticResource SectionHeaderTextStyle}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Father ID" Margin="0,2" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding FatherId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Mother ID" Margin="0,2" />
+                        <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding MotherId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Spouse ID" Margin="0,2" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SpouseId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Sworn ID" Margin="0,2" />
+                        <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding SwornSiblingId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Relation 1" Margin="0,2" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding RelationId1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                    </Grid>
+                    <Button Content="Random Bonds" Click="RandomBonds_Click" Padding="10,5" HorizontalAlignment="Left" Margin="92,6,0,0" />
+
+                    <TextBlock Text="Traits / Tactics" Style="{StaticResource SectionHeaderTextStyle}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Trait 1" Margin="0,2" />
+                        <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding TraitOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" ItemTemplate="{StaticResource TraitOptionTemplate}" SelectedValue="{Binding Trait1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Trait 2" Margin="0,2" />
+                        <ComboBox Grid.Row="0" Grid.Column="3" ItemsSource="{Binding TraitOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" ItemTemplate="{StaticResource TraitOptionTemplate}" SelectedValue="{Binding Trait2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Trait 3" Margin="0,2" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding TraitOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" ItemTemplate="{StaticResource TraitOptionTemplate}" SelectedValue="{Binding Trait3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Trait 4" Margin="0,2" />
+                        <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding TraitOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" ItemTemplate="{StaticResource TraitOptionTemplate}" SelectedValue="{Binding Trait4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Trait 5" Margin="0,2" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding TraitOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" ItemTemplate="{StaticResource TraitOptionTemplate}" SelectedValue="{Binding Trait5, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="Traits" Margin="0,2" />
+                        <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding TraitsText, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Formation" Margin="0,2" />
+                        <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,2">
+                            <TextBox Width="72" Text="{Binding FormationMask, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
+                            <Button Content="Select" Click="FormationSelect_Click" Padding="8,2" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding FormationText, Mode=OneWay}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Tactic 1" Margin="0,2" />
+                        <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="4" Grid.Column="2" Text="Tactic 2" Margin="0,2" />
+                        <ComboBox Grid.Row="4" Grid.Column="3" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Tactic 3" Margin="0,2" />
+                        <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="5" Grid.Column="2" Text="Tactic 4" Margin="0,2" />
+                        <ComboBox Grid.Row="5" Grid.Column="3" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Tactic 5" Margin="0,2" />
+                        <ComboBox Grid.Row="6" Grid.Column="1" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic5, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="6" Grid.Column="2" Text="Tactic 6" Margin="0,2" />
+                        <ComboBox Grid.Row="6" Grid.Column="3" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic6, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Tactic 7" Margin="0,2" />
+                        <ComboBox Grid.Row="7" Grid.Column="1" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic7, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="7" Grid.Column="2" Text="Tactic 8" Margin="0,2" />
+                        <ComboBox Grid.Row="7" Grid.Column="3" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic8, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Tactic 9" Margin="0,2" />
+                        <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic9, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="8" Grid.Column="2" Text="Tactic 10" Margin="0,2" />
+                        <ComboBox Grid.Row="8" Grid.Column="3" ItemsSource="{Binding TacticOptions, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Display" SelectedValue="{Binding Tactic10, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2" />
+                    </Grid>
+                    <TextBlock Text="{Binding TacticsText, Mode=OneWay}" TextWrapping="Wrap" Margin="92,4,0,0" />
+
+                    <TextBlock Text="Doctrine / Policy" Style="{StaticResource SectionHeaderTextStyle}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="92" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Doctrine" Margin="0,2" />
+                        <ComboBox Grid.Row="0" Grid.Column="1"
+                                  ItemsSource="{Binding DoctrineOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  SelectedValuePath="Id" DisplayMemberPath="Display"
+                                  SelectedValue="{Binding DoctrineCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  Margin="0,2,8,2" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Policy" Margin="0,2" />
+                        <ComboBox Grid.Row="0" Grid.Column="3"
+                                  ItemsSource="{Binding PolicyOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  SelectedValuePath="Id" DisplayMemberPath="Display"
+                                  SelectedValue="{Binding PolicyId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  Margin="0,2" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Policy Lv" Margin="0,2" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PolicyLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,8,2" />
+                    </Grid>
+
+                    <TextBlock Text="Biography" Style="{StaticResource SectionHeaderTextStyle}" />
+                    <TextBox Text="{Binding Biography, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap" Height="88" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+                        <Button Content="AI Generate Bio" Click="GenerateBio_Click" Style="{StaticResource AccentButtonStyle}" Padding="10,5" Margin="0,0,6,0" />
+                        <Button Content="Copy Prompt" Click="CopyPrompt_Click" Padding="10,5" />
+                    </StackPanel>
+                    <TextBox x:Name="PromptBox" Height="108" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" />
+
+                    <TextBlock Text="Raw Record Hex" Style="{StaticResource SectionHeaderTextStyle}" />
+                    <TextBox x:Name="RawHexBox"
+                             Text="{Binding RawHex, Mode=OneWay}"
+                             AcceptsReturn="True"
+                             TextWrapping="NoWrap"
+                             HorizontalScrollBarVisibility="Auto"
+                             VerticalScrollBarVisibility="Auto"
+                             FontFamily="Consolas"
+                             FontSize="11"
+                             Height="190" />
+                    <Button Content="Apply Raw Hex To Selected Record" Click="ApplyRawHex_Click" Style="{StaticResource DangerButtonStyle}" Margin="0,6,0,0" Padding="10,5" />
+                </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <StatusBar Grid.Row="3">
+            <StatusBarItem>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ProgressBar x:Name="BusyProgress"
+                                 Width="120"
+                                 Height="8"
+                                 IsIndeterminate="True"
+                                 Visibility="Collapsed"
+                                 Margin="0,0,12,0"
+                                 VerticalAlignment="Center" />
+                    <TextBlock x:Name="StatusText"
+                               Grid.Column="1"
+                               Text="Ready"
+                               Foreground="{StaticResource MutedBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
+
