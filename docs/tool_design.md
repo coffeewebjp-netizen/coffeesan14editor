@@ -12,6 +12,8 @@ is local Windows game data:
 - Simple timestamped backup/restore.
 - No external packages are required for the current MVP.
 
+MainWindow の UI 入口は `MainWindow.xaml.cs`。バンク/適用は `MainWindow.Banks.cs`、武将編集は `MainWindow.Officers.cs`、CSV は `MainWindow.Csv.cs`、AI は `MainWindow.Ai.cs`、顔は `MainWindow.Faces.cs`、フィルタは `MainWindow.Filters.cs`。
+
 ## MVP Scope
 
 The first version focuses on reliable editing of `editdataex.s14` and safe

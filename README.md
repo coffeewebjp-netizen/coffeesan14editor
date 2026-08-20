@@ -10,6 +10,8 @@
 - `tools`: 音声コンテナ解析・KTAC 差し替え用 Python スクリプト
 - `docs`: バイナリ形式、顔 CG、名品、音声解析、設計資料
 
+設計情報の入口は `docs/DESIGN_INDEX.md` です。
+
 ## ビルド
 
 ```powershell
